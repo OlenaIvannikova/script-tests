@@ -171,8 +171,44 @@ public class DataGenerator {
         );
     }
 
+    // Дописываем пользователя в users.txt
+    public void appendUser(String username) {
+        try {
+            String separator = "";
+            if (Files.exists(USERS_TXT_FILE) && Files.size(USERS_TXT_FILE) > 0) {
+                String content = Files.readString(USERS_TXT_FILE);
+
+                if (!content.endsWith("\n") && !content.endsWith("\r")) {
+                    separator = System.lineSeparator();
+                }
+            }
+
+            Files.writeString(
+                    USERS_TXT_FILE,
+                    separator + username + System.lineSeparator(),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            );
+
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to append user: " + username, e);
+        }
+    }
+
     public String generateRandomEmail(int i) {
         return "user" + i + "-" + UUID.randomUUID() + "@test.com";
+    }
+
+    public String generateRandomUser() {
+        return "user_" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    public String generateRandomEmail() {
+        return "user_" + UUID.randomUUID().toString().substring(0, 8) + "@test.com";
+    }
+
+    public String generateRandomName() {
+        return "User_" + UUID.randomUUID().toString().substring(0, 8);
     }
 
     private String formatInvalidRecord(String login, String email) {

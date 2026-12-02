@@ -1,6 +1,9 @@
 import data.ScriptResult;
+import data.TransactionRecord;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,6 +19,31 @@ public class ThenStep {
     public ThenStep containsRecord(String user, String month, BigDecimal averageAmount) {
         scenario.resultAnalyser.assertRecord(user, month, averageAmount);
         return this;
+    }
+
+    public ThenStep containsGeneratedRecord(int index) {
+        TransactionRecord record = scenario.generatedRecords.get(index);
+        return containsRecord(record.getUser(), "ALL", record.getAmount());
+    }
+
+    public ThenStep containsGeneratedAverage(String user, String period) {
+        List<TransactionRecord> records = scenario.generatedRecords.stream()
+                .filter(record -> record.getUser().equals(user))
+                .filter(record -> period.equals("ALL") ||
+                        record.getDate().startsWith(period))
+                .toList();
+
+        BigDecimal total = records.stream()
+                .map(record -> record.getAmount())
+                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
+
+        BigDecimal expectedAverage = total.divide(
+                BigDecimal.valueOf(records.size()),
+                2,
+                RoundingMode.HALF_UP
+        );
+
+        return containsRecord(user, period, expectedAverage);
     }
 
     public ThenStep containsError(String error) {

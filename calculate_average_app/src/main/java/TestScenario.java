@@ -1,4 +1,5 @@
 import data.ScriptResult;
+import data.TransactionRecord;
 import helpers.DataGenerator;
 import helpers.ResultAnalyser;
 import helpers.ScriptRunner;
@@ -14,6 +15,10 @@ public class TestScenario {
 
     public ScriptResult scriptResult;
     public List<ScriptResult> scriptResults = new ArrayList<>();
+
+    public List<TransactionRecord> generatedRecords = new ArrayList<>();
+
+    public String generatedUser;
 
     public TestScenario() {
         this.dataGenerator = new DataGenerator();

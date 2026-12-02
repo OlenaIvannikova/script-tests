@@ -22,7 +22,7 @@ echo "user,month,average_spending" > "$OUTPUT_FILE"
 awk -F',' 'NR > 1 { sum[$1] += $4; count[$1] += 1 } END {
   for (user in sum) {
     avg = sum[user] / count[user]
-    printf "%s,ALL,%0.1f\\n", user, avg
+    printf "%s,ALL,%0.2f\\n", user, avg
   }
 }' "$INPUT_FILE" >> "$OUTPUT_FILE"
 

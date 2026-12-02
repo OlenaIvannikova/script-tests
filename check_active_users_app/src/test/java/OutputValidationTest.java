@@ -1,7 +1,5 @@
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
-
 public class OutputValidationTest {
 
     @Test
@@ -9,11 +7,11 @@ public class OutputValidationTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice", "Bob")
+                .withGeneratedUsers(2)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now())
-                .withLoginRecord("Bob", LocalDate.now())
-                .withBannedUsers()
+                .withGeneratedLoginRecord(1)
+                .withGeneratedLoginRecord(2)
+                .withGeneratedBannedUsers(1)
                 .when()
                 .executeScript()
                 .then()
@@ -26,9 +24,9 @@ public class OutputValidationTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withBannedUsers("Alice")
+                .withGeneratedBannedUsers(1)
                 .when()
                 .executeScript()
                 .then()

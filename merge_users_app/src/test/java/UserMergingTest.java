@@ -10,16 +10,16 @@ public class UserMergingTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("alice", "alice@example.com")
-                .withUsersJson(new LoginNameMap("alice", "Alice Smith"), new LoginNameMap("bob", "Bob Johnson"))
+                .withGeneratedEmailRecord(1)
+                .withGeneratedUsersJsonAndUnmatchedUser(1)
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
                 .containsRecordCount(1)
-                .containsUser("alice");
+                .containsGeneratedUser(1);
     }
 
     @Test
@@ -27,23 +27,16 @@ public class UserMergingTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice", "bob", "carol")
+                .withGeneratedUsers(3)
                 .generateUsersCsvFile(0)
-                .withEmailRecords(Map.of(
-                        "alice", "alice@example.com",
-                        "bob", "bob@example.com",
-                        "carol", "carol@example.com"
-                ))
-                .withUsersJson(
-                        new LoginNameMap("alice", "Alice Smith"),
-                        new LoginNameMap("bob", "Bob Johnson"),
-                        new LoginNameMap("carol", "Carol Lee"))
+                .withGeneratedEmailRecords(1, 2, 3)
+                .withGeneratedUsersJson(1, 2, 3)
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
                 .containsRecordCount(3)
-                .containsUsers("alice", "bob", "carol");
+                .containsGeneratedUsers(1, 2, 3);
     }
 
     @Test
@@ -51,16 +44,16 @@ public class UserMergingTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("alice", "alice@example.com")
-                .withUsersJson(new LoginNameMap("bob", "Bob Johnson"))
+                .withGeneratedEmailRecord(1)
+                .withGeneratedUnmatchedUsersJson(1)
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
                 .containsRecordCount(0)
-                .doesNotContainUser("alice");
+                .doesNotContainGeneratedUser(1);
     }
 
     @Test
@@ -68,16 +61,16 @@ public class UserMergingTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("bob", "bob@example.com")
-                .withUsersJson(new LoginNameMap("alice", "Alice Smith"))
+                .withGeneratedEmailRecordForUnmatchedUser()
+                .withGeneratedUsersJson(1)
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
                 .containsRecordCount(0)
-                .doesNotContainUser("alice");
+                .doesNotContainGeneratedUser(1);
     }
 
     @Test
@@ -85,7 +78,7 @@ public class UserMergingTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
                 .withUsersJson(new LoginNameMap("", ""))
                 .when()
@@ -93,7 +86,7 @@ public class UserMergingTest {
                 .then()
                 .exitCode(0)
                 .containsRecordCount(0)
-                .doesNotContainUser("alice");
+                .doesNotContainGeneratedUser(1);
     }
 
     @Test
@@ -102,30 +95,29 @@ public class UserMergingTest {
                 .given()
                 .generateUsersTxtFile(0)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("bob", "bob@example.com")
-                .withUsersJson(new LoginNameMap("bob", "Bob Johnson"))
+                .withGeneratedEmailAndJsonRecordForUnlistedUser()
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
-                .containsRecordCount(0)
-                .doesNotContainUser("bob");
+                .containsRecordCount(0);
     }
 
+    // Тест находит баг в скрипте
     @Test
     public void shouldIncludeUserOnlyOnceWhenLoginIsDuplicated() {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
-                .withUsers("alice")
+                .withGeneratedUsers(1)
+                .withGeneratedUser(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("alice", "alice@example.com")
-                .withUsersJson(new LoginNameMap("alice", "Alice Smith"), new LoginNameMap("bob", "Bob Johnson"))
+                .withGeneratedEmailRecord(1)
+                .withGeneratedUsersJson(1)
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
-                .containsUserExactlyOnce("alice");
+                .containsGeneratedUserExactlyOnce(1);
     }
 }

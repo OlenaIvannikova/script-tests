@@ -39,4 +39,14 @@ public class ThenStep {
         scenario.resultAnalyser.assertNotContainUser(login);
         return this;
     }
+
+    public ThenStep containsGeneratedUser(int userNumber) {
+        String user = scenario.generatedUsers.get(userNumber - 1);
+        return containsUser(user);
+    }
+
+    public ThenStep doesNotContainGeneratedUser(int userNumber) {
+        String user = scenario.generatedUsers.get(userNumber - 1);
+        return doesNotContainUser(user);
+    }
 }

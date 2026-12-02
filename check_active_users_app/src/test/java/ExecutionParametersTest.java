@@ -1,7 +1,6 @@
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
-import java.time.LocalDate;
 
 import static helpers.DataGenerator.*;
 
@@ -12,10 +11,10 @@ public class ExecutionParametersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now())
-                .withBannedUsers("Bob")
+                .withGeneratedOldLoginRecord(1)
+                .withBannedUsers()
                 .when()
                 .executeScript(new Path[0])
                 .then()
@@ -28,9 +27,9 @@ public class ExecutionParametersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now())
+                .withGeneratedOldLoginRecord(1)
                 .withBannedUsers()
                 .when()
                 .executeScript(USERS_FILE, LOGINS_FILE)
@@ -45,10 +44,10 @@ public class ExecutionParametersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now())
-                .withBannedUsers("Bob")
+                .withGeneratedOldLoginRecord(1)
+                .withBannedUsers()
                 .when()
                 .executeScript(Path.of(nonExistingFile), LOGINS_FILE, BANNED_FILE)
                 .then()

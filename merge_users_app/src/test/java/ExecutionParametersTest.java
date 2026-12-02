@@ -1,4 +1,3 @@
-import data.LoginNameMap;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -9,20 +8,18 @@ public class ExecutionParametersTest {
 
     @Test
     public void shouldFailWhenNoArgumentsAreProvided() {
-        {
-            new TestScenario()
-                    .given()
-                    .generateUsersTxtFile(0)
-                    .withUsers("alice")
-                    .generateUsersCsvFile(0)
-                    .withEmailRecord("alice", "alice@example.com")
-                    .withUsersJson(new LoginNameMap("alice", "Alice Smith"))
-                    .when()
-                    .executeScript(new Path[0])
-                    .then()
-                    .exitCode(1)
-                    .containsError("Один из входных файлов не найден");
-        }
+        new TestScenario()
+                .given()
+                .generateUsersTxtFile(0)
+                .withGeneratedUsers(1)
+                .generateUsersCsvFile(0)
+                .withGeneratedEmailRecord(1)
+                .withGeneratedUsersJson(1)
+                .when()
+                .executeScript(new Path[0])
+                .then()
+                .exitCode(1)
+                .containsError("Один из входных файлов не найден");
     }
 
     @Test
@@ -30,10 +27,10 @@ public class ExecutionParametersTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("alice", "alice@example.com")
-                .withUsersJson(new LoginNameMap("alice", "Alice Smith"))
+                .withGeneratedEmailRecord(1)
+                .withGeneratedUsersJson(1)
                 .when()
                 .executeScript(USERS_TXT_FILE, USERS_CSV_FILE)
                 .then()
@@ -44,17 +41,18 @@ public class ExecutionParametersTest {
     @Test
     public void shouldFailWhenInputFileDoesNotExist() {
         String nonExistingFile = "file.txt";
+
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("alice", "alice@example.com")
-                .withUsersJson(new LoginNameMap("alice", "Alice Smith"))
+                .withGeneratedEmailRecord(1)
+                .withGeneratedUsersJson(1)
                 .when()
                 .executeScript(Path.of(nonExistingFile), USERS_CSV_FILE, USERS_JSON_FILE)
                 .then()
                 .exitCode(-1)
-                .containsError("Input file not found: file.txt");
+                .containsError("Input file not found: " + nonExistingFile);
     }
 }

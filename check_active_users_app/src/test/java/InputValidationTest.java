@@ -1,15 +1,12 @@
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
-
 public class InputValidationTest {
     @Test
     public void returnsOnlyHeaderWhenUserListIsEmpty() {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .generateLoginsFile(1)
-                .withBannedUsers("Alice")
+                .withGeneratedLoginRecord()
                 .when()
                 .executeScript()
                 .then()
@@ -22,10 +19,10 @@ public class InputValidationTest {
     public void returnsInvalidDataErrorWhenCsvDelimiterIsIncorrect() {
         new TestScenario()
                 .given()
-                .generateUsersFile(1)
+                .generateUsersFile(0)
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withInvalidCsvDelimiter("Alice", LocalDate.now())
-                .withBannedUsers("Alice")
+                .withInvalidCsvDelimiter(1)
                 .when()
                 .executeScript()
                 .then()
@@ -38,9 +35,10 @@ public class InputValidationTest {
     public void returnsInvalidDataErrorWhenLoginDateIsInvalidInCsvFile() {
         new TestScenario()
                 .given()
-                .generateUsersFile(1)
+                .generateUsersFile(0)
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", "invalid-date")
+                .withGeneratedLoginRecordAndInvalidDate()
                 .withBannedUsers()
                 .when()
                 .executeScript()
@@ -54,9 +52,10 @@ public class InputValidationTest {
     public void returnsInvalidDataErrorWhenLoginDateIsMissingFromCsvFile() {
         new TestScenario()
                 .given()
-                .generateUsersFile(1)
+                .generateUsersFile(0)
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", "")
+                .withGeneratedLoginRecordAndMissingDate()
                 .withBannedUsers()
                 .when()
                 .executeScript()
@@ -72,7 +71,7 @@ public class InputValidationTest {
                 .given()
                 .generateUsersFile(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("", LocalDate.now())
+                .withGeneratedLoginRecordAndMissingUser()
                 .withBannedUsers()
                 .when()
                 .executeScript()

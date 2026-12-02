@@ -2,6 +2,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.time.YearMonth;
 
 public class CalculateAverageTest {
 
@@ -10,13 +11,13 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withRecord("user1", "2025-01-01", "transport", BigDecimal.valueOf(800.00))
-                .withRecord("user2", "2025-01-02", "food", BigDecimal.valueOf(100.00))
+                .withGeneratedRecord()
+                .withGeneratedRecord()
                 .when()
                 .executeScript()
                 .then()
-                .containsRecord("user1", "ALL", BigDecimal.valueOf(800.00))
-                .containsRecord("user2", "ALL", BigDecimal.valueOf(100.00));
+                .containsGeneratedRecord(0)
+                .containsGeneratedRecord(1);
     }
 
     @Test
@@ -24,39 +25,35 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withRecord("user1", "2025-01-01", "transport", BigDecimal.valueOf(800.00))
+                .withGeneratedRecord()
                 .when()
                 .executeScript()
                 .then()
-                .containsRecord("user1", "ALL", BigDecimal.valueOf(800.00));
+                .containsGeneratedRecord(0);
     }
 
     @Test
     public void calculatesAverageCorrectlyForOneUserWithMultipleTransactionsInOneMonth() {
-        new TestScenario()
-                .given()
+        TestScenario scenario = new TestScenario();
+        scenario.given()
                 .generateRecords(0)
-                .withRecord("user1", "2025-01-01", "transport", BigDecimal.valueOf(600.00))
-                .withRecord("user1", "2025-01-02", "food", BigDecimal.valueOf(200.00))
-                .withRecord("user1", "2025-01-03", "beauty", BigDecimal.valueOf(100.00))
+                .withGeneratedRecords(YearMonth.now(), 3)
                 .when()
                 .executeScript()
                 .then()
-                .containsRecord("user1", "ALL", BigDecimal.valueOf(300.00));
+                .containsGeneratedAverage(scenario.generatedUser, "ALL");
     }
 
     @Test
     public void calculatesAverageCorrectlyForOneUserWithOneTransactionInDifferentMonths() {
-        new TestScenario()
-                .given()
+        TestScenario scenario = new TestScenario();
+        scenario.given()
                 .generateRecords(0)
-                .withRecord("user1", "2025-01-01", "food", BigDecimal.valueOf(100.00))
-                .withRecord("user1", "2025-02-01", "food", BigDecimal.valueOf(200.00))
-                .withRecord("user1", "2025-03-01", "food", BigDecimal.valueOf(300.00))
+                .withGeneratedRecordsInDifferentMonths(3)
                 .when()
                 .executeScript()
                 .then()
-                .containsRecord("user1", "ALL", BigDecimal.valueOf(200.00));
+                .containsGeneratedAverage(scenario.generatedUser, "ALL");
     }
 
     @Test
@@ -64,7 +61,7 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withRecord("user1", "invalid-date", "transport", BigDecimal.valueOf(600.00))
+                .withGeneratedRecordAndDate("invalid-date")
                 .when()
                 .executeScript()
                 .then()
@@ -76,7 +73,7 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withRecord("user1", "", "transport", BigDecimal.valueOf(600.00))
+                .withGeneratedRecordAndDate("")
                 .when()
                 .executeScript()
                 .then()
@@ -89,7 +86,7 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withRecord("", "2025-01-01", "transport", BigDecimal.valueOf(600.00))
+                .withGeneratedRecordAndRandomDate("")
                 .when()
                 .executeScript()
                 .then()
@@ -102,7 +99,7 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withInvalidDelimiter("user1", "2025-01-01", "food", BigDecimal.valueOf(600.00))
+                .withInvalidDelimiter()
                 .when()
                 .executeScript()
                 .then()
@@ -115,7 +112,7 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withRecord("user1", "2025-01-01", "food", BigDecimal.valueOf(-300.00))
+                .withGeneratedRecordAndAmount(BigDecimal.valueOf(-300))
                 .when()
                 .executeScript()
                 .then()
@@ -128,7 +125,7 @@ public class CalculateAverageTest {
         new TestScenario()
                 .given()
                 .generateRecords(0)
-                .withRecord("user1", "2025-01-01", "food", "")
+                .withGeneratedRecordAndEmptyAmount()
                 .when()
                 .executeScript()
                 .then()

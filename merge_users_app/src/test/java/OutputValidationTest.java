@@ -1,4 +1,3 @@
-import data.LoginNameMap;
 import org.junit.jupiter.api.Test;
 
 public class OutputValidationTest {
@@ -8,10 +7,10 @@ public class OutputValidationTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("alice")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("alice", "alice@example.com")
-                .withUsersJson(new LoginNameMap("alice", "Alice Smith"))
+                .withGeneratedEmailRecord(1)
+                .withGeneratedUsersJsonAndUnmatchedUser(1)
                 .when()
                 .executeScript()
                 .then()
@@ -24,10 +23,9 @@ public class OutputValidationTest {
         new TestScenario()
                 .given()
                 .generateUsersTxtFile(0)
-                .withUsers("bob")
+                .withGeneratedUsers(1)
                 .generateUsersCsvFile(0)
-                .withEmailRecord("alice", "alice@example.com")
-                .withUsersJson(new LoginNameMap("alice", "Alice Smith"))
+                .withGeneratedEmailAndJsonRecordForUnlistedUser()
                 .when()
                 .executeScript()
                 .then()

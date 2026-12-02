@@ -3,7 +3,12 @@ import helpers.DataGenerator;
 import helpers.ResultAnalyser;
 import helpers.ScriptRunner;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class TestScenario {
+
+    public List<String> generatedUsers = new ArrayList<>();
 
     public final DataGenerator dataGenerator;
     public final ScriptRunner scriptRunner;

@@ -1,7 +1,5 @@
 package helpers;
 
-import data.LoginRecord;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -10,6 +8,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Random;
+import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static java.util.stream.Collectors.joining;
@@ -22,6 +22,8 @@ public class DataGenerator {
     public static final Path BANNED_FILE = DATA_DIR.resolve("banned.json");
 
     private static final String CSV_HEADER = "login,last_login%n";
+
+    private static final Random RANDOM = new Random();
 
     public void createUsersFile(int num) {
         try {
@@ -145,6 +147,22 @@ public class DataGenerator {
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to generate invalid banned users file", e);
         }
+    }
+
+    public String generateRandomUser() {
+        return "user_" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    public LocalDate generateRecentLoginDate() {
+        return LocalDate.now().minusDays(RANDOM.nextInt(30));
+    }
+
+    public LocalDate generateOldLoginDate() {
+        return LocalDate.now().minusDays(31 + RANDOM.nextInt(40));
+    }
+
+    public LocalDate generateLoginDateExactly30DaysAgo() {
+        return LocalDate.now().minusDays(30);
     }
 
     // Перезаписываем файл

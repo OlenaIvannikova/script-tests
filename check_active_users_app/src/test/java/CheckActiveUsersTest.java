@@ -1,7 +1,5 @@
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
-
 public class CheckActiveUsersTest {
 
     @Test
@@ -9,17 +7,17 @@ public class CheckActiveUsersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice", "Bob")
+                .withGeneratedUsers(2)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now())
-                .withLoginRecord("Bob", LocalDate.now())
-                .withBannedUsers("Alice")
+                .withGeneratedLoginRecord(1)
+                .withGeneratedLoginRecord(2)
+                .withGeneratedBannedUsers(1)
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
-                .containsUser("Bob")
-                .doesNotContainUser("Alice");
+                .doesNotContainGeneratedUser(1)
+                .containsGeneratedUser(2);
     }
 
     @Test
@@ -27,15 +25,15 @@ public class CheckActiveUsersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now())
-                .withBannedUsers("Bob")
+                .withGeneratedLoginRecord(1)
+                .withBannedUsers("banned_user")
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
-                .containsUser("Alice");
+                .containsGeneratedUser(1);
     }
 
     @Test
@@ -43,15 +41,15 @@ public class CheckActiveUsersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now().minusDays(31))
+                .withGeneratedOldLoginRecord(1)
                 .withBannedUsers()
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
-                .doesNotContainUser("Alice");
+                .doesNotContainGeneratedUser(1);
     }
 
     @Test
@@ -59,15 +57,15 @@ public class CheckActiveUsersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now().minusDays(10))
-                .withBannedUsers("Bob")
+                .withGeneratedLoginRecord(1)
+                .withBannedUsers()
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
-                .containsUser("Alice");
+                .containsGeneratedUser(1);
     }
 
     @Test
@@ -75,14 +73,14 @@ public class CheckActiveUsersTest {
         new TestScenario()
                 .given()
                 .generateUsersFile(0)
-                .withUsers("Alice")
+                .withGeneratedUsers(1)
                 .generateLoginsFile(0)
-                .withLoginRecord("Alice", LocalDate.now().minusDays(30))
-                .withBannedUsers("Bob")
+                .withGeneratedLoginRecordExactly30DaysAgo(1)
+                .withBannedUsers()
                 .when()
                 .executeScript()
                 .then()
                 .exitCode(0)
-                .containsUser("Alice");
+                .containsGeneratedUser(1);
     }
 }
